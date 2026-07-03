@@ -1,5 +1,6 @@
 from src.core.gemini_client import ask_gemini
 
+
 class IntentAgent:
     def run(self, user_input: str):
 

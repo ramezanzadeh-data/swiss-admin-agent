@@ -1,40 +1,31 @@
+from src.mcp.server import SwissMCPServer
+
+
 class ResearchAgent:
 
+    def __init__(self):
+        self.mcp = SwissMCPServer()
+
     def run(self, user_input: str, plan):
-
-        knowledge = {
-            "work_permit": {
-                "authority": "State Secretariat for Migration (SEM)",
-                "website": "https://www.sem.admin.ch/",
-                "note": "Work permits depend on nationality, employer sponsorship and canton."
-            },
-
-            "registration": {
-                "authority": "Local Commune",
-                "website": "https://www.ch.ch/en/",
-                "note": "Registration is usually required within 14 days after arrival."
-            },
-
-            "health_insurance": {
-                "authority": "Federal Office of Public Health",
-                "website": "https://www.bag.admin.ch/",
-                "note": "Health insurance is mandatory in Switzerland."
-            }
-        }
 
         text = user_input.lower()
 
         if "work" in text:
-            return knowledge["work_permit"]
+            intent = "work_permit"
 
-        if "register" in text:
-            return knowledge["registration"]
+        elif "register" in text:
+            intent = "registration"
 
-        if "insurance" in text:
-            return knowledge["health_insurance"]
+        elif "insurance" in text:
+            intent = "health_insurance"
+
+        else:
+            intent = "general"
+
+        official = self.mcp.get_official_source(intent)
 
         return {
-            "authority": "Swiss Government",
-            "website": "https://www.ch.ch/en/",
-            "note": "Please consult the official Swiss administration portal."
+            "authority": official["authority"],
+            "website": official["website"],
+            "note": "Information retrieved from official Swiss administration."
         }

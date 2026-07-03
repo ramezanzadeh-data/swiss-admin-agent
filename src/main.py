@@ -1,4 +1,6 @@
 from src.core.orchestrator import Orchestrator
+
+
 def run():
     agent = Orchestrator()
 
@@ -10,6 +12,7 @@ def run():
 
         result = agent.handle(user_input)
         print("\nAgent:\n", result)
+
 
 if __name__ == "__main__":
     run()
