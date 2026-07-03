@@ -6,26 +6,45 @@ class ResearchAgent:
     def __init__(self):
         self.mcp = SwissMCPServer()
 
-    def run(self, user_input: str, plan):
-
+    def _extract_intent(self, user_input: str) -> str:
         text = user_input.lower()
 
         if "work" in text:
-            intent = "work_permit"
+            return "work_permit"
 
-        elif "register" in text:
-            intent = "registration"
+        if "register" in text:
+            return "registration"
 
-        elif "insurance" in text:
-            intent = "health_insurance"
+        if "insurance" in text or "health" in text:
+            return "health_insurance"
 
-        else:
-            intent = "general"
+        return "general"
 
-        official = self.mcp.get_official_source(intent)
+    def run(self, user_input: str, plan=None):
 
-        return {
-            "authority": official["authority"],
-            "website": official["website"],
-            "note": "Information retrieved from official Swiss administration."
-        }
+        intent = self._extract_intent(user_input)
+
+        try:
+            official = self.mcp.get_official_source(intent)
+
+            return {
+                "intent": intent,
+                "authority": official.get("authority", "Swiss Government"),
+                "website": official.get("website", "https://www.ch.ch/en/"),
+                "note": official.get(
+                    "note",
+                    "Information retrieved from official Swiss administration."
+                ),
+                "sources": [
+                    official.get("website", "https://www.ch.ch/en/")
+                ]
+            }
+
+        except Exception:
+            return {
+                "intent": intent,
+                "authority": "Swiss Government",
+                "website": "https://www.ch.ch/en/",
+                "note": "Fallback: official Swiss portal",
+                "sources": ["https://www.ch.ch/en/"]
+            }
