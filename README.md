@@ -1,5 +1,6 @@
 
 ---
+![Architecture](assets/architecture.png)
 
 ## 🤖 Agents
 
